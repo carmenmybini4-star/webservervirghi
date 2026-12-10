@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game - Virghi</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: white;
+            text-align: center;
+        }
+
+        header {
+            background: #111c33;
+            padding: 22px;
+        }
+
+        header h1 {
+            color: #38bdf8;
+        }
+
+        a {
+            color: #38bdf8;
+        }
+
+        .game {
+            background: #172338;
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 30px 20px;
+            border-radius: 15px;
+        }
+
+        input {
+            padding: 12px;
+            width: 65%;
+            border: none;
+            border-radius: 7px;
+            font-size: 17px;
+            margin: 12px 0;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 7px;
+            background: #0284c7;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        #hasil {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>WEBSITE VIRGHI GAME CENTER</h1>
+    <p>Tempat bermain dan bersenang-senang!</p>
+    <a href="index.html">Kembali ke Beranda</a>
+</header>
+
+<div class="game">
+    <h2>🎮 Tebak Angka</h2>
+
+    <p>
+        Saya sudah memilih angka dari 1 sampai 10.
+        Bisakah kamu menebaknya?
+    </p>
+
+    <input
+        type="number"
+        id="tebakan"
+        min="1"
+        max="10"
+        placeholder="Masukkan angka"
+    >
+
+    <br>
+
+    <button onclick="cekJawaban()">Periksa Jawaban</button>
+    <button onclick="mulaiLagi()">Main Lagi</button>
+
+    <p id="hasil">Selamat bermain!</p>
+    <p>Jumlah percobaan: <span id="percobaan">0</span></p>
+</div>
+
+<script>
+    let angkaRahasia = Math.floor(Math.random() * 10) + 1;
+    let jumlahPercobaan = 0;
+    let selesai = false;
+
+    function cekJawaban() {
+        if (selesai) return;
+
+        const input = document.getElementById("tebakan");
+        const angka = Number(input.value);
+        const hasil = document.getElementById("hasil");
+
+        if (input.value === "" || !Number.isInteger(angka) || angka < 1 || angka > 10) {
+            hasil.textContent = "Masukkan angka 1 sampai 10!";
+            return;
+        }
+
+        jumlahPercobaan++;
+
+        document.getElementById("percobaan").textContent = jumlahPercobaan;
+
+        if (angka === angkaRahasia) {
+            hasil.textContent = "🎉 BENAR! Kamu berhasil menebak!";
+            selesai = true;
+        } else if (angka < angkaRahasia) {
+            hasil.textContent = "Terlalu kecil! Coba angka lebih besar.";
+        } else {
+            hasil.textContent = "Terlalu besar! Coba angka lebih kecil.";
+        }
+
+        input.value = "";
+    }
+
+    function mulaiLagi() {
+        angkaRahasia = Math.floor(Math.random() * 10) + 1;
+        jumlahPercobaan = 0;
+        selesai = false;
+
+        document.getElementById("tebakan").value = "";
+        document.getElementById("percobaan").textContent = "0";
+        document.getElementById("hasil").textContent = "Game dimulai kembali!";
+    }
+</script>
+
+</body>
+</html>
+
