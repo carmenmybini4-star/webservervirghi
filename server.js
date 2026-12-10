@@ -6,7 +6,8 @@ const fs = require("fs");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
+const recentLogs = [];
+const MAX_LOGS = 100;
 const logFile = path.join(__dirname, "logs", "security.log");
 fs.mkdirSync(path.dirname(logFile), { recursive: true });
 
@@ -38,7 +39,11 @@ app.use((req, res, next) => {
             status: res.statusCode,
             durasi: Date.now() - start + "ms"
         };
+recentLogs.unshift(catatan);
 
+if (recentLogs.length > MAX_LOGS) {
+    recentLogs.pop();
+}
         const baris = JSON.stringify(catatan) + "\n";
 
         fs.appendFile(logFile, baris, (err) => {
@@ -53,6 +58,36 @@ app.use((req, res, next) => {
     next();
 });
 
+// API log internal dengan perlindungan token
+app.get("/internal/logs", (req, res) => {
+    const crypto = require("crypto");
+    const token = process.env.LOG_ACCESS_TOKEN;
+    const auth = req.headers.authorization || "";
+
+    if (!token || !auth.startsWith("Bearer ")) {
+        return res.status(401).json({
+            error: "Akses ditolak"
+        });
+    }
+
+    const receivedToken = auth.slice(7);
+
+    const a = Buffer.from(receivedToken);
+    const b = Buffer.from(token);
+
+    if (
+        a.length !== b.length ||
+        !crypto.timingSafeEqual(a, b)
+    ) {
+        return res.status(403).json({
+            error: "Token tidak valid"
+        });
+    }
+
+    res.json({
+        logs: recentLogs
+    });
+});
 // Hanya menerima GET dan HEAD
 app.use((req, res, next) => {
     if (!["GET", "HEAD"].includes(req.method)) {
