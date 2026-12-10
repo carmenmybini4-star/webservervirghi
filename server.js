@@ -8,6 +8,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const logFile = path.join(__dirname, "logs", "security.log");
+fs.mkdirSync(path.dirname(logFile), { recursive: true });
 
 // Menyembunyikan identitas Express
 app.disable("x-powered-by");
